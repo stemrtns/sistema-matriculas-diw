@@ -5,9 +5,6 @@ import { initTheme, showToast } from './theme.js';
 initTheme();
 
 const loginForm = document.getElementById('loginForm');
-const registerForm = document.getElementById('registerForm');
-const tabBtnEntrar = document.getElementById('tabBtnEntrar');
-const tabBtnCriar = document.getElementById('tabBtnCriar');
 const emailInput = document.getElementById('loginEmail');
 const senhaInput = document.getElementById('loginSenha');
 const errorBox = document.getElementById('loginError');
@@ -23,20 +20,6 @@ AuthService.getSessaoAtual().then((usuario) => {
 if (DataStore.isRemote() && demoBlock) {
   demoBlock.classList.add('d-none');
 }
-
-function setMode(mode) {
-  errorBox.classList.add('d-none');
-  const isLogin = mode === 'login';
-  loginForm.classList.toggle('d-none', !isLogin);
-  registerForm.classList.toggle('d-none', isLogin);
-  tabBtnEntrar.classList.toggle('active', isLogin);
-  tabBtnCriar.classList.toggle('active', !isLogin);
-  tabBtnEntrar.setAttribute('aria-pressed', String(isLogin));
-  tabBtnCriar.setAttribute('aria-pressed', String(!isLogin));
-}
-
-tabBtnEntrar.addEventListener('click', () => setMode('login'));
-tabBtnCriar.addEventListener('click', () => setMode('register'));
 
 document.querySelectorAll('[data-toggle-pass]').forEach((btn) => {
   btn.addEventListener('click', () => {
@@ -62,29 +45,10 @@ loginForm.addEventListener('submit', async (e) => {
   await realizarLogin(emailInput.value, senhaInput.value);
 });
 
-registerForm.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  errorBox.classList.add('d-none');
-  try {
-    const novoAluno = await AuthService.cadastrarAluno({
-      nome: document.getElementById('regNome').value,
-      email: document.getElementById('regEmail').value,
-      registroAcademico: document.getElementById('regRa').value,
-      cursoId: document.getElementById('regCursoId')?.value || 'c-es',
-      senha: document.getElementById('regSenha').value,
-    });
-    window.location.href = AuthService.rotaPorPerfil(novoAluno);
-  } catch (err) {
-    errorBox.textContent = err.message || 'Não foi possível criar a conta.';
-    errorBox.classList.remove('d-none');
-  }
-});
-
 document.querySelectorAll('[data-demo-email]').forEach((btn) => {
   btn.addEventListener('click', async () => {
     const email = btn.getAttribute('data-demo-email');
     const senha = btn.getAttribute('data-demo-pass');
-    setMode('login');
     emailInput.value = email;
     senhaInput.value = senha;
     await realizarLogin(email, senha);

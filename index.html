@@ -19,7 +19,9 @@
         onerror="this.onerror=null;this.src='assets/img/campus-pucminas.jpg';"
         alt="Campus PUC Minas Coração Eucarístico"
         class="login-campus-bg"
-      / referrerpolicy="no-referrer" decoding="async">
+        referrerpolicy="no-referrer"
+        decoding="async"
+      />
       <div class="login-campus-scrim"></div>
 
       <div class="login-campus-content">
@@ -60,16 +62,11 @@
       </div>
 
       <div class="login-form-box py-4">
-        <div class="auth-mode-switch mb-4" role="group" aria-label="Modo de acesso">
-          <button type="button" id="tabBtnEntrar" class="auth-mode-btn active" aria-pressed="true">Entrar</button>
-          <button type="button" id="tabBtnCriar" class="auth-mode-btn" aria-pressed="false">Criar conta</button>
-        </div>
-
         <div id="loginError" class="alert alert-danger py-2 px-3 small d-none" role="alert"></div>
 
         <!-- Formulário de Login -->
         <form id="loginForm">
-          <div class="mb-3">
+          <div class="mb-4">
             <h2 class="h4 fw-bold mb-1">Acessar o portal</h2>
             <p class="small text-secondary mb-0">Entre com seu e-mail institucional e senha cadastrada.</p>
           </div>
@@ -90,50 +87,10 @@
           </div>
 
           <button type="submit" class="btn btn-accent w-100 py-2">Entrar</button>
-        </form>
 
-        <!-- Formulário de Cadastro de Aluno -->
-        <form id="registerForm" class="d-none">
-          <div class="mb-3">
-            <h2 class="h4 fw-bold mb-1">Criar conta de aluno</h2>
-            <p class="small text-secondary mb-0">Cadastre-se para montar sua grade.</p>
-          </div>
-
-          <div class="mb-3">
-            <label for="regNome" class="form-label">Nome completo</label>
-            <input type="text" id="regNome" class="form-control" placeholder="Seu nome completo" required />
-          </div>
-
-          <div class="mb-3">
-            <label for="regEmail" class="form-label">E-mail institucional</label>
-            <input type="email" id="regEmail" class="form-control" placeholder="seu.nome@aluno.edu.br" required />
-          </div>
-
-          <div class="mb-3">
-            <label for="regCursoId" class="form-label">Curso de graduação</label>
-            <select id="regCursoId" class="form-select" required>
-              <option value="c-es">Engenharia de Software (Bacharelado)</option>
-              <option value="c-cc">Ciência da Computação (Bacharelado)</option>
-              <option value="c-si">Sistemas de Informação (Bacharelado)</option>
-            </select>
-          </div>
-          <div class="row g-2 mb-4">
-            <div class="col-6">
-              <label for="regRa" class="form-label">Registro (RA)</label>
-              <input type="text" id="regRa" class="form-control font-mono-tabular" placeholder="Opcional" />
-            </div>
-            <div class="col-6">
-              <label for="regSenha" class="form-label">Senha</label>
-              <div class="password-field-wrap">
-                <input type="password" id="regSenha" class="form-control" placeholder="Mín. 6 dígitos" required />
-                <button type="button" class="password-toggle-btn" data-toggle-pass="regSenha" aria-label="Mostrar ou ocultar senha">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <button type="submit" class="btn btn-accent w-100 py-2">Criar conta e acessar</button>
+          <p class="small text-secondary text-center mt-3 mb-0">
+            Novos cadastros de alunos e professores são realizados exclusivamente pela Secretaria Acadêmica.
+          </p>
         </form>
 
         <!-- Acesso rápido para avaliação local -->
