@@ -1,5 +1,6 @@
 import { AuthService } from '../services/AuthService.js';
 import { ProfessorService } from '../services/ProfessorService.js';
+import { MatriculaService } from '../services/MatriculaService.js';
 import {
   initTheme,
   formatDateTime,
@@ -15,6 +16,27 @@ let turmasLista = [];
 let turmaSelecionadaId = null;
 let termoBusca = '';
 
+const DIAS_SEMANA = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex'];
+const FAIXAS_HORARIO = [
+  { faixa: '07:00–08:40', aulas: '1ª–2ª aulas', intervaloApos: '08:40–08:50' },
+  { faixa: '08:50–10:30', aulas: '3ª–4ª aulas', intervaloApos: '10:30–10:40' },
+  { faixa: '10:40–12:20', aulas: '5ª–6ª aulas', intervaloApos: null },
+];
+
+function switchProfView(view) {
+  document.getElementById('viewProfGrade').classList.toggle('d-none', view !== 'grade');
+  document.getElementById('viewProfTurmas').classList.toggle('d-none', view !== 'turmas');
+
+  document.querySelectorAll('.sga-nav-btn[data-prof-view]').forEach((btn) => {
+    btn.classList.toggle('active', btn.getAttribute('data-prof-view') === view);
+  });
+  document.querySelectorAll('.d-md-none [data-prof-view]').forEach((btn) => {
+    const isActive = btn.getAttribute('data-prof-view') === view;
+    btn.classList.toggle('btn-accent', isActive);
+    btn.classList.toggle('btn-outline-editorial', !isActive);
+  });
+}
+
 async function boot() {
   professorAtual = await AuthService.exigirPerfil('professor');
   if (!professorAtual) return;
@@ -26,6 +48,10 @@ async function boot() {
   document.getElementById('btnLogout').addEventListener('click', async () => {
     await AuthService.logout();
     window.location.href = 'index.html';
+  });
+
+  document.querySelectorAll('[data-prof-view]').forEach((btn) => {
+    btn.addEventListener('click', () => switchProfView(btn.getAttribute('data-prof-view')));
   });
 
   await carregar();
@@ -49,11 +75,69 @@ async function carregar() {
     document.getElementById('metricTotalAlunosProf').textContent = String(totalAlunos).padStart(2, '0');
     document.getElementById('metricQuorumProf').textContent = `${comQuorum} / ${turmas.length}`;
 
+    renderGradeProfessor();
     renderSeletor();
     renderTurmaAtiva();
   } catch (err) {
     showToast(err.message || 'Erro ao carregar disciplinas do professor.', 'error');
   }
+}
+
+function renderGradeProfessor() {
+  const tbody = document.getElementById('tbodyGradeProfessor');
+  if (!tbody) return;
+
+  const mapaSlots = new Map();
+  turmasLista.forEach((t) => {
+    MatriculaService.extrairSlotsHorario(t.disciplina.horario).forEach((slot) => {
+      mapaSlots.set(slot, t);
+    });
+  });
+
+  tbody.innerHTML = FAIXAS_HORARIO.map(({ faixa, aulas, intervaloApos }) => {
+    const celulas = DIAS_SEMANA.map((dia) => {
+      const turma = mapaSlots.get(`${dia} ${faixa}`);
+      if (!turma) {
+        return '<td class="timetable-empty"></td>';
+      }
+      const d = turma.disciplina;
+      const semQuorum = !d.atingirQuorumMinimo(turma.alunos.length);
+      const optCls = semQuorum ? 'timetable-event--opt' : '';
+      return `
+        <td>
+          <div class="timetable-event ${optCls}" style="cursor:pointer;" data-grade-turma="${d.id}" title="Clique para ver os alunos de ${escapeHtml(d.codigo)}">
+            <div class="timetable-event-name">${escapeHtml(d.nome)}</div>
+            <div class="timetable-event-room">${escapeHtml(d.sala)} · ${turma.alunos.length}/${d.maxAlunos}</div>
+          </div>
+        </td>
+      `;
+    }).join('');
+
+    const breakRow = intervaloApos
+      ? `<tr class="timetable-break-row"><td colspan="6"><span>Intervalo · ${intervaloApos}</span></td></tr>`
+      : '';
+
+    return `
+      <tr>
+        <td class="timetable-slot-time">
+          <div>${faixa}</div>
+          <div class="text-secondary fw-normal" style="font-size:0.7rem;">${aulas}</div>
+        </td>
+        ${celulas}
+      </tr>
+      ${breakRow}
+    `;
+  }).join('');
+
+  tbody.querySelectorAll('[data-grade-turma]').forEach((card) => {
+    card.addEventListener('click', () => {
+      turmaSelecionadaId = card.getAttribute('data-grade-turma');
+      termoBusca = '';
+      renderSeletor();
+      renderTurmaAtiva();
+      switchProfView('turmas');
+    });
+  });
 }
 
 function renderSeletor() {
@@ -96,7 +180,11 @@ function exportarCsv(turma) {
     formatDateTime(a.dataMatricula),
   ]);
   const csv = [cabecalho, ...linhas]
-    .map((row) => row.map((v) => `"${String(v ?? '').replace(/^([\s]*[=+@-]|[\t\r\n])/, "'$1").replaceAll('"', '""')}"`).join(';'))
+    .map((row) =>
+      row
+        .map((v) => `"${String(v ?? '').replace(/^([\s]*[=+@-]|[\t\r\n])/, "'$1").replaceAll('"', '""')}"`)
+        .join(';')
+    )
     .join('\n');
 
   const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
@@ -114,7 +202,8 @@ function renderTurmaAtiva() {
   const turma = turmasLista.find((t) => t.disciplina.id === turmaSelecionadaId);
 
   if (!turma) {
-    panel.innerHTML = '<div class="p-4 text-center text-secondary">Nenhuma disciplina atribuída a você no currículo atual.</div>';
+    panel.innerHTML =
+      '<div class="p-4 text-center text-secondary">Nenhuma disciplina atribuída a você no currículo atual.</div>';
     return;
   }
 

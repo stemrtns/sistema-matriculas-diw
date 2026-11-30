@@ -13,17 +13,24 @@
 <body>
   <header class="sga-navbar sticky-top">
     <div class="container-xl d-flex align-items-center justify-content-between py-2 gap-3">
-      <a href="professor.html" class="sga-brand">
-        <img
-          src="assets/img/brasao-pucminas.png"
-          onerror="this.onerror=null;this.src='https://www.pucminas.br/institucional/PublishingImages/Paginas/brasao/brasao-pucminas-versao-2025.png';"
-          alt="Brasão PUC Minas"
-        />
-        <div style="line-height:1.15;">
-          <div class="fw-bold" style="font-size:0.9rem;">PUC Minas</div>
-          <div class="text-secondary" style="font-size:0.72rem;">Portal Docente</div>
-        </div>
-      </a>
+      <div class="d-flex align-items-center gap-4">
+        <a href="professor.html" class="sga-brand">
+          <img
+            src="assets/img/brasao-pucminas.png"
+            onerror="this.onerror=null;this.src='https://www.pucminas.br/institucional/PublishingImages/Paginas/brasao/brasao-pucminas-versao-2025.png';"
+            alt="Brasão PUC Minas"
+          />
+          <div style="line-height:1.15;">
+            <div class="fw-bold" style="font-size:0.9rem;">PUC Minas</div>
+            <div class="text-secondary" style="font-size:0.72rem;">Portal Docente</div>
+          </div>
+        </a>
+
+        <nav class="sga-nav-links d-none d-md-flex" aria-label="Navegação do professor">
+          <button type="button" class="sga-nav-btn active" data-prof-view="grade">Minha grade</button>
+          <button type="button" class="sga-nav-btn" data-prof-view="turmas">Minhas turmas</button>
+        </nav>
+      </div>
 
       <div class="d-flex align-items-center gap-2">
         <button id="btnThemeToggle" type="button" class="btn btn-sm btn-outline-editorial">
@@ -43,11 +50,18 @@
         </div>
         <div class="portal-open-media">
           <figure>
-            <img src="https://lazuliarquitetura.com.br/2020/wp-content/uploads/brizy/imgs/Auditorio-Puc-Sao-Gabriel-Lazuli-Arquitetura-1-scaled-582x436x3x0x576x436x1587693222.jpg" onerror="this.onerror=null;this.src='assets/img/campus-sao-gabriel.jpg';" alt="PUC Minas São Gabriel" / referrerpolicy="no-referrer" decoding="async">
+            <img
+              src="https://lazuliarquitetura.com.br/2020/wp-content/uploads/brizy/imgs/Auditorio-Puc-Sao-Gabriel-Lazuli-Arquitetura-1-scaled-582x436x3x0x576x436x1587693222.jpg"
+              onerror="this.onerror=null;this.src='assets/img/campus-sao-gabriel.jpg';"
+              alt="PUC Minas São Gabriel"
+              referrerpolicy="no-referrer"
+              decoding="async"
+            />
             <figcaption>PUC Minas · IPUC · Belo Horizonte</figcaption>
           </figure>
         </div>
       </div>
+
       <div class="kpi-strip" aria-label="Resumo docente">
         <div class="kpi-strip-row">
           <span class="kpi-strip-item font-mono-tabular" id="metricSemestreProf">—</span>
@@ -63,11 +77,48 @@
   </section>
 
   <main class="container-xl pb-5 pt-2">
-    <!-- Seletor horizontal de disciplinas -->
-    <section id="turmaSelector" class="turma-selector mb-3 no-print" aria-label="Selecionar disciplina"></section>
+    <!-- Navegação mobile -->
+    <div class="d-flex d-md-none gap-2 mb-3 no-print">
+      <button type="button" class="btn btn-sm btn-accent flex-grow-1" data-prof-view="grade">Minha grade</button>
+      <button type="button" class="btn btn-sm btn-outline-editorial flex-grow-1" data-prof-view="turmas">Minhas turmas</button>
+    </div>
 
-    <!-- Painel da turma selecionada -->
-    <section id="turmaAtivaPanel" class="surface-panel"></section>
+    <!-- ABA 1: MINHA GRADE SEMANAL -->
+    <div id="viewProfGrade" class="no-print">
+      <section class="surface-panel">
+        <div class="panel-head flex-wrap">
+          <div>
+            <h2 class="panel-title">Minha grade semanal</h2>
+            <p class="panel-subtitle">Clique em uma turma na grade para abrir a lista de alunos.</p>
+          </div>
+          <div class="timetable-legend" aria-label="Legenda da grade docente">
+            <span class="legend-item"><i class="legend-swatch legend-swatch--obrig"></i>Quórum atingido (≥ 3)</span>
+            <span class="legend-item"><i class="legend-swatch legend-swatch--opt"></i>Abaixo do mínimo (&lt; 3)</span>
+          </div>
+        </div>
+        <div class="table-responsive px-4 pb-4">
+          <table class="timetable-grid" aria-label="Grade horária semanal do professor">
+            <thead>
+              <tr>
+                <th style="width:116px;text-align:left;">Horário</th>
+                <th>Seg</th>
+                <th>Ter</th>
+                <th>Qua</th>
+                <th>Qui</th>
+                <th>Sex</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyGradeProfessor"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- ABA 2: MINHAS TURMAS -->
+    <div id="viewProfTurmas" class="d-none">
+      <section id="turmaSelector" class="turma-selector mb-3 no-print" aria-label="Selecionar disciplina"></section>
+      <section id="turmaAtivaPanel" class="surface-panel"></section>
+    </div>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
