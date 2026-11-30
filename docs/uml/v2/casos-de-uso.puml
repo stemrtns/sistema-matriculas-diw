@@ -1,0 +1,54 @@
+@startuml CasosDeUso_v2
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+
+actor "Secretaria" as Sec
+actor "Aluno" as Alu
+actor "Professor" as Prof
+actor "Supabase Auth" as Auth <<Serviço>>
+
+rectangle "Sistema de Matrículas Universitárias (v2 — Final)" {
+  usecase "UC01 - Autenticar Usuário (Login/Logout)" as UC01
+  usecase "UC02 - Manter Cursos e Disciplinas" as UC02
+  usecase "UC03 - Manter Professores e Alunos" as UC03
+  usecase "UC04 - Gerar Currículo Semestral e Período" as UC04
+  usecase "UC05 - Encerrar Período (Ativar >=3 / Cancelar <3)" as UC05
+  usecase "UC06 - Efetuar Matrícula (até 4 Obrig. + 2 Opt.)" as UC06
+  usecase "UC07 - Cancelar Matrícula no Período" as UC07
+  usecase "UC08 - Validar Limite de 60 Vagas" as UC08
+  usecase "UC09 - Notificar Sistema de Cobranças" as UC09
+  usecase "UC10 - Consultar Comprovante e Cobranças" as UC10
+  usecase "UC11 - Consultar Turmas, Alunos e Quórum" as UC11
+  usecase "UC12 - Criar Conta de Aluno" as UC12
+  usecase "UC13 - Detectar Choque de Horário" as UC13
+  usecase "UC14 - Exportar CSV e Imprimir Presença" as UC14
+  usecase "UC15 - Reabrir Período" as UC15
+}
+
+Sec --> UC01
+Sec --> UC02
+Sec --> UC03
+Sec --> UC04
+Sec --> UC05
+Sec --> UC15
+
+Alu --> UC01
+Alu --> UC06
+Alu --> UC07
+Alu --> UC10
+Alu --> UC12
+
+Prof --> UC01
+Prof --> UC11
+Prof --> UC14
+
+UC01 --> Auth
+UC06 ..> UC08 : <<include>>
+UC06 ..> UC09 : <<include>>
+UC07 ..> UC09 : <<include>>
+UC12 --> Auth
+UC06 ..> UC13 : <<include>>
+UC02 ..> UC13 : <<include>>
+note right of UC09: Registro interno de cobrança e estorno
+@enduml

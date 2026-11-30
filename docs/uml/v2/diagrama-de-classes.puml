@@ -1,0 +1,149 @@
+@startuml DiagramaDeClasses_v2
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+package "models" {
+  abstract class Usuario {
+    + id: string
+    + nome: string
+    + email: string
+    + registroAcademico: string
+    + perfil: 'secretaria' | 'professor' | 'aluno'
+    + ativo: boolean
+    + isSecretaria(): boolean
+    + isProfessor(): boolean
+    + isAluno(): boolean
+  }
+
+  class Secretaria {
+    + podeGerenciarCurriculo(): boolean
+    + podeEncerrarPeriodo(): boolean
+  }
+
+  class Aluno {
+    + maxObrigatorias: number = 4
+    + maxOptativas: number = 2
+    + podeAdicionarObrigatoria(atual): boolean
+    + podeAdicionarOptativa(atual): boolean
+  }
+
+  class Professor {
+    + titulacao: string
+  }
+
+  class Curso {
+    + id: string
+    + codigo: string
+    + nome: string
+    + creditosTotais: number
+    + disciplinas: Disciplina[]
+    + adicionarDisciplina(disciplina): void
+  }
+
+  class Disciplina {
+    + id: string
+    + codigo: string
+    + nome: string
+    + periodo: number
+    + cargaHoraria: number
+    + creditos: number
+    + horario: string
+    + sala: string
+    + requisito: string
+    + valorMensalidade: number
+    + cursoId: string
+    + curriculoId: string
+    + professorId: string
+    + minAlunos: number = 3
+    + maxAlunos: number = 60
+    + status: 'ABERTA' | 'ENCERRADA' | 'ATIVA' | 'CANCELADA'
+    + estaLotada(totalInscritos): boolean
+    + atingirQuorumMinimo(totalInscritos): boolean
+    + resolverStatusFinal(totalInscritos): string
+  }
+
+  class Curriculo {
+    + id: string
+    + semestre: string
+    + cursoId: string
+    + inicioMatriculas: string
+    + fimMatriculas: string
+    + periodoAberto: boolean
+    + processado: boolean
+    + estaEmPeriodoDeMatricula(): boolean
+  }
+
+  class Matricula {
+    + id: string
+    + alunoId: string
+    + disciplinaId: string
+    + curriculoId: string
+    + tipo: 'OBRIGATORIA' | 'OPTATIVA'
+    + status: 'CONFIRMADA' | 'CANCELADA'
+    + dataMatricula: string
+    + estaAtiva(): boolean
+  }
+
+  class NotificacaoCobranca {
+    + id: string
+    + alunoId: string
+    + curriculoId: string
+    + matriculaId: string
+    + descricao: string
+    + valorTotal: number
+    + status: 'NOTIFICADA' | 'PENDENTE' | 'PAGA' | 'ESTORNADA'
+    + notificadoEm: string
+  }
+}
+
+package "services" {
+  class AuthService {
+    + login(email, senha): Promise<Usuario>
+    + cadastrarAluno(dados): Promise<Aluno>
+    + logout(): Promise<void>
+    + getSessaoAtual(): Promise<Usuario>
+  }
+
+  class SecretariaService {
+    + salvarCurso(dados): Promise<Curso>
+    + removerCurso(cursoId): Promise<void>
+    + salvarDisciplina(dados): Promise<Disciplina>
+    + removerDisciplina(disciplinaId): Promise<void>
+    + salvarUsuario(dados): Promise<Usuario>
+    + removerUsuario(usuarioId, logadoId): Promise<void>
+    + gerarCurriculo(dados): Promise<Curriculo>
+    + encerrarPeriodo(curriculoId): Promise<object>
+    + reabrirPeriodo(curriculoId): Promise<void>
+  }
+
+  class MatriculaService {
+    + extrairSlotsHorario(horarioStr): string[]
+    + verificarChoqueHorario(alvo, matriculadas): object
+    + matricular(alunoId, disciplinaId, curriculoId, tipo): Promise<Matricula>
+    + cancelarMatricula(matriculaId, alunoId): Promise<void>
+    + listarMatriculasAluno(alunoId, curriculoId): Promise<Matricula[]>
+  }
+
+  class CobrancaService {
+    + notificarInscricao(alunoId, curriculoId, matricula, disciplina): Promise<NotificacaoCobranca>
+    + notificarCancelamento(alunoId, curriculoId, matricula, disciplina): Promise<NotificacaoCobranca>
+    + listarCobrancasAluno(alunoId): Promise<NotificacaoCobranca[]>
+  }
+
+  class ProfessorService {
+    + listarDisciplinasDoProfessor(professorId): Promise<Disciplina[]>
+    + listarAlunosDaDisciplina(disciplinaId, curriculoId): Promise<object[]>
+  }
+}
+
+Usuario <|-- Secretaria
+Usuario <|-- Aluno
+Usuario <|-- Professor
+Curso "1" *-- "0..*" Disciplina
+Curriculo "0..1" o-- "0..*" Disciplina
+Professor "0..1" -- "0..*" Disciplina
+Aluno "1" -- "0..*" Matricula : até 6 confirmadas por currículo
+Disciplina "1" -- "0..*" Matricula : até 60 confirmadas
+Matricula "0..1" -- "0..*" NotificacaoCobranca : gera
+MatriculaService ..> CobrancaService : notifica
+@enduml

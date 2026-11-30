@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal do Aluno — PUC Minas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet" />
+  <link href="assets/vendor/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <header class="sga-navbar sticky-top">
+    <div class="container-xl d-flex align-items-center justify-content-between py-2 gap-3">
+      <div class="d-flex align-items-center gap-4">
+        <a href="aluno.html" class="sga-brand">
+          <img
+            src="assets/img/brasao-pucminas.png"
+            onerror="this.onerror=null;this.src='https://www.pucminas.br/institucional/PublishingImages/Paginas/brasao/brasao-pucminas-versao-2025.png';"
+            alt="Brasão PUC Minas"
+          />
+          <div style="line-height:1.15;">
+            <div class="fw-bold" style="font-size:0.9rem;">PUC Minas</div>
+            <div class="text-secondary" style="font-size:0.72rem;">SGA · Portal do Aluno</div>
+          </div>
+        </a>
+
+        <nav class="sga-nav-links d-none d-md-flex" aria-label="Navegação do aluno">
+          <button type="button" class="sga-nav-btn active" data-aluno-view="grade">Minha grade</button>
+          <button type="button" class="sga-nav-btn" data-aluno-view="oferta">Oferta do semestre</button>
+          <button type="button" class="sga-nav-btn" data-aluno-view="cobrancas">Financeiro</button>
+        </nav>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <button id="btnAbrirComprovante" type="button" class="btn btn-sm btn-outline-editorial">Comprovante</button>
+        <button id="btnThemeToggle" type="button" class="btn btn-sm btn-outline-editorial">
+          <span id="themeToggleLabel">Escuro</span>
+        </button>
+        <button id="btnLogout" type="button" class="btn btn-sm btn-outline-editorial">Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="puc-hero-band no-print">
+    <div class="container-xl">
+      <div class="portal-open-hero">
+        <div>
+          <h1 class="portal-open-title">Olá, <span id="userNameDisplay">Stefânia</span></h1>
+          <p class="portal-open-sub"><span id="cursoAlunoDisplay">Engenharia de Software</span> · Manhã · RA <span id="userRegDisplay" class="font-mono-tabular"></span></p>
+          <button type="button" class="btn btn-accent" data-aluno-view="oferta">Escolher disciplinas</button>
+        </div>
+        <div class="portal-open-media">
+          <figure>
+            <img
+              src="https://upload.wikimedia.org/wikipedia/commons/f/f0/PUC-MG%2C_Cora%C3%A7%C3%A3o_Eucar%C3%ADstico%2C_Belo_Horizonte%2C_janeiro_de_2023.jpg"
+              onerror="this.onerror=null;this.src='assets/img/campus-pucminas.jpg';"
+              alt="Campus PUC Minas Coração Eucarístico"
+            / referrerpolicy="no-referrer" decoding="async">
+            <figcaption>Campus Coração Eucarístico</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="kpi-strip" aria-label="Resumo da matrícula">
+        <div class="kpi-strip-row">
+          <span class="kpi-strip-item font-mono-tabular" id="metricSemestreAluno">2026/2</span>
+          <span class="kpi-strip-sep">|</span>
+          <span class="kpi-strip-item"><span id="metricObrigatorias">0 / 4</span> obrigatórias</span>
+          <span class="kpi-strip-sep">|</span>
+          <span class="kpi-strip-item"><span id="metricOptativas">0 / 2</span> optativas</span>
+          <span class="kpi-strip-sep">|</span>
+          <span class="kpi-strip-item num-tabular" id="metricValorSemestre">R$ 0,00</span>
+        </div>
+        <div class="kpi-strip-status">
+          <span id="secretariaStatusBanner">Pré-matrícula registrada · <strong>Aguardando fechamento</strong></span>
+          <span class="d-none" id="metricJanelaAluno"></span>
+          <span class="d-none" id="metricCreditosAluno"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container-xl pb-5 pt-2">
+    <div id="periodoFechadoBanner" class="surface-panel p-3 mb-4 d-none" style="border-left:3px solid var(--status-warn);">
+      <div class="small fw-semibold">Período de matrículas encerrado pela Secretaria</div>
+      <div class="small text-secondary">Novas matrículas e cancelamentos estão bloqueados. Confira abaixo as turmas aceitas (Ativas) ou canceladas.</div>
+    </div>
+
+    <!-- Navegação mobile -->
+    <div class="d-flex d-md-none gap-2 mb-3">
+      <button type="button" class="btn btn-sm btn-accent flex-grow-1" data-aluno-view="grade">Grade</button>
+      <button type="button" class="btn btn-sm btn-outline-editorial flex-grow-1" data-aluno-view="oferta">Oferta</button>
+      <button type="button" class="btn btn-sm btn-outline-editorial flex-grow-1" data-aluno-view="cobrancas">Financeiro</button>
+    </div>
+
+    <!-- VIEW 1: GRADE HORÁRIA + DISCIPLINAS MATRICULADAS -->
+    <div id="viewGrade">
+      <section class="surface-panel mb-4">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Minha grade semanal</h2>
+            <p class="panel-subtitle">Blocos de 2 aulas de 50 min (07:00–12:20) com intervalo de 10 min.</p>
+          </div>
+          <div class="timetable-legend" aria-label="Legenda da grade semanal">
+            <span class="legend-item"><i class="legend-swatch legend-swatch--obrig"></i>Obrigatória (1ª opção)</span>
+            <span class="legend-item"><i class="legend-swatch legend-swatch--opt"></i>Optativa</span>
+          </div>
+        </div>
+        <div class="table-responsive p-3 pt-2">
+          <table class="timetable-grid" aria-label="Quadro de horários semanal">
+            <thead>
+              <tr>
+                <th style="width:118px;text-align:left;">Horário</th>
+                <th>Seg</th>
+                <th>Ter</th>
+                <th>Qua</th>
+                <th>Qui</th>
+                <th>Sex</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyGradeHoraria"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="surface-panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Disciplinas matriculadas</h2>
+            <p class="panel-subtitle">Resumo das turmas confirmadas neste semestre.</p>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline-editorial" data-aluno-view="oferta">+ Adicionar</button>
+        </div>
+        <div id="tbodyMinhasMatriculas" class="enrolled-list"></div>
+      </section>
+      <section class="mt-4 pt-2 no-print" aria-label="Unidades PUC Minas em Belo Horizonte">
+        <h2 class="bh-section-title">Unidades PUC Minas</h2>
+        <div class="bh-campuses-grid">
+          <article class="bh-campus-card">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/f/f0/PUC-MG%2C_Cora%C3%A7%C3%A3o_Eucar%C3%ADstico%2C_Belo_Horizonte%2C_janeiro_de_2023.jpg" onerror="this.onerror=null;this.src='assets/img/campus-pucminas.jpg';" alt="Campus Coração Eucarístico" / referrerpolicy="no-referrer" decoding="async">
+            <div class="bh-campus-card-body"><strong>Coração Eucarístico</strong><span>Av. Dom José Gaspar, 500</span><small>Campus sede · Engenharia de Software</small></div>
+          </article>
+          <article class="bh-campus-card">
+            <img src="https://conexao.pucminas.br/wp-content/uploads/2022/12/PUC-jpg.jpg" onerror="this.onerror=null;this.src='assets/img/campus-praca-liberdade.jpg';" alt="Unidade Praça da Liberdade" / referrerpolicy="no-referrer" decoding="async">
+            <div class="bh-campus-card-body"><strong>Praça da Liberdade</strong><span>Av. Brasil, 2023</span><small>Unidade central · Computação e Pós</small></div>
+          </article>
+          <article class="bh-campus-card">
+            <img src="https://lazuliarquitetura.com.br/2020/wp-content/uploads/brizy/imgs/Auditorio-Puc-Sao-Gabriel-Lazuli-Arquitetura-1-scaled-582x436x3x0x576x436x1587693222.jpg" onerror="this.onerror=null;this.src='assets/img/campus-sao-gabriel.jpg';" alt="Unidade São Gabriel" / referrerpolicy="no-referrer" decoding="async">
+            <div class="bh-campus-card-body"><strong>São Gabriel</strong><span>Rua Walter Ianni, 255</span><small>Unidade integrada · Sistemas e Engenharias</small></div>
+          </article>
+          <article class="bh-campus-card">
+            <img src="https://carreiras.pucminas.br/sites/default/files/2025-08/barreiro_GUI-2240.jpg" onerror="this.onerror=null;this.src='assets/img/campus-barreiro.jpg';" alt="Unidade Barreiro" / referrerpolicy="no-referrer" decoding="async">
+            <div class="bh-campus-card-body"><strong>Barreiro</strong><span>Av. Afonso Vaz de Melo, 1200</span><small>Unidade Barreiro · Graduação e Extensão</small></div>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <!-- VIEW 2: OFERTA DE DISCIPLINAS -->
+    <section id="viewOferta" class="surface-panel d-none">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">Oferta de disciplinas — Matriz Oficial PUC Minas</h2>
+          <p class="panel-subtitle">Turmas encerram inscrições aos 60 alunos e exigem mínimo de 3 para confirmação.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <select id="filtroPeriodoOferta" class="form-select form-select-sm" style="width:auto;">
+            <option value="todos">Todos os períodos</option>
+            <option value="1">1º Período</option>
+            <option value="2">2º Período</option>
+            <option value="3">3º Período</option>
+            <option value="4">4º Período</option>
+            <option value="5">5º Período</option>
+            <option value="6">6º Período</option>
+          </select>
+          <span id="cursoFixoOferta" class="tech-tag tech-tag--accent">Engenharia de Software</span>
+          <select id="filtroStatusOferta" class="form-select form-select-sm" style="width:auto;">
+            <option value="todos">Todas as turmas</option>
+            <option value="disponiveis">Com vagas abertas</option>
+            <option value="matriculado">Já matriculado</option>
+          </select>
+          <input type="search" id="buscaDisciplina" class="form-control form-control-sm" placeholder="Buscar código ou nome..." style="width: 200px;" />
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-editorial table-hover tabela-ofertas" role="table">
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Disciplina, período e docente</th>
+              <th>Horário e sala</th>
+              <th class="text-end">Mensalidade</th>
+              <th>Ocupação</th>
+              <th class="text-end">Matricular como</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyOfertaDisciplinas"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW 3: FINANCEIRO / COBRANÇAS -->
+    <section id="viewCobrancas" class="surface-panel d-none">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">Registros de cobrança</h2>
+          <p class="panel-subtitle">Histórico de inscrições e estornos registrados no portal.</p>
+        </div>
+        <button type="button" id="btnComprovanteFinanceiro" class="btn btn-sm btn-outline-editorial">Emitir comprovante</button>
+      </div>
+      <div class="quorum-summary-bar" id="resumoFinanceiroBar"></div>
+      <div class="table-responsive">
+        <table class="table table-editorial table-hover">
+          <thead>
+            <tr>
+              <th>Data e hora</th>
+              <th>Referência da disciplina</th>
+              <th class="text-end">Valor</th>
+              <th class="text-end">Situação</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyCobrancasAluno"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <section id="printComprovanteSheet" class="print-only-sheet" aria-hidden="true"></section>
+
+  <!-- Modal Comprovante de Matrícula -->
+  <div class="modal fade" id="modalComprovante" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header no-print">
+          <h5 class="modal-title fw-semibold">Comprovante Oficial de Matrícula</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+        <div class="modal-body p-4" id="comprovanteBody"></div>
+        <div class="modal-footer no-print">
+          <button type="button" class="btn btn-sm btn-outline-editorial" data-bs-dismiss="modal">Fechar</button>
+          <button type="button" id="btnImprimirComprovante" class="btn btn-sm btn-accent">Imprimir / Salvar PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/vendor/bootstrap.bundle.min.js"></script>
+  <script type="module" src="src/ui/aluno-page.js"></script>
+</body>
+</html>

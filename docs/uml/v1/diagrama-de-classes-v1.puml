@@ -1,0 +1,64 @@
+@startuml DiagramaDeClasses_v1
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+abstract class Usuario {
+  - id: string
+  - nome: string
+  - email: string
+  - senha: string
+  + autenticar(email, senha): boolean
+}
+
+class Secretaria {
+  + gerarCurriculo(semestre): Curriculo
+  + gerenciarDisciplinas(): void
+  + gerenciarUsuarios(): void
+}
+
+class Aluno {
+  - matricula: string
+  + matricular(disciplina, tipo): Matricula
+  + cancelarMatricula(matriculaId): void
+}
+
+class Professor {
+  - registro: string
+  + listarAlunosMatriculados(disciplinaId): Aluno[]
+}
+
+class Curso {
+  - id: string
+  - nome: string
+  - creditos: int
+}
+
+class Disciplina {
+  - id: string
+  - nome: string
+  - creditos: int
+  - status: string
+  + verificarAtivacao(): boolean
+}
+
+class Curriculo {
+  - id: string
+  - semestre: string
+  - periodoAberto: boolean
+}
+
+class Matricula {
+  - id: string
+  - tipo: string
+  - data: Date
+}
+
+Usuario <|-- Secretaria
+Usuario <|-- Aluno
+Usuario <|-- Professor
+Curso "1" *-- "1..*" Disciplina
+Curriculo "1" o-- "1..*" Disciplina
+Professor "1" -- "0..*" Disciplina
+Aluno "1" -- "0..6" Matricula
+Disciplina "1" -- "0..60" Matricula
+@enduml

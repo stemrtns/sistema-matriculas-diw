@@ -1,0 +1,11 @@
+{
+  "name": "sistema-matriculas-diw",
+  "version": "1.0.0",
+  "description": "Sistema de Matrículas Universitárias — PUC Minas DIW Laboratório 03",
+  "type": "module",
+  "scripts": {
+    "test": "node tests/regras-negocio.test.js"
+  },
+  "author": "Stefânia Alves Martins (@stemrtns)",
+  "license": "MIT"
+}

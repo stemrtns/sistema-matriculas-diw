@@ -1,0 +1,35 @@
+@startuml CasosDeUso_v1
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+
+actor "Secretaria" as Sec
+actor "Aluno" as Alu
+actor "Professor" as Prof
+actor "Sistema de Cobranças" as Cob <<Sistema Externo>>
+
+rectangle "Sistema de Matrículas (v1 — Análise Inicial)" {
+  usecase "UC01 - Autenticar Usuário" as UC01
+  usecase "UC02 - Gerar Currículo Semestral" as UC02
+  usecase "UC03 - Manter Cursos e Disciplinas" as UC03
+  usecase "UC04 - Manter Professores e Alunos" as UC04
+  usecase "UC05 - Efetuar Matrícula" as UC05
+  usecase "UC06 - Cancelar Matrícula" as UC06
+  usecase "UC07 - Notificar Sistema de Cobranças" as UC07
+  usecase "UC08 - Consultar Alunos Matriculados" as UC08
+}
+
+Sec --> UC01
+Sec --> UC02
+Sec --> UC03
+Sec --> UC04
+
+Alu --> UC01
+Alu --> UC05
+Alu --> UC06
+UC05 ..> UC07 : <<include>>
+UC07 --> Cob
+
+Prof --> UC01
+Prof --> UC08
+@enduml

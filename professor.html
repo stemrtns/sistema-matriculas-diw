@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal do Professor — PUC Minas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet" />
+  <link href="assets/vendor/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <header class="sga-navbar sticky-top">
+    <div class="container-xl d-flex align-items-center justify-content-between py-2 gap-3">
+      <a href="professor.html" class="sga-brand">
+        <img
+          src="assets/img/brasao-pucminas.png"
+          onerror="this.onerror=null;this.src='https://www.pucminas.br/institucional/PublishingImages/Paginas/brasao/brasao-pucminas-versao-2025.png';"
+          alt="Brasão PUC Minas"
+        />
+        <div style="line-height:1.15;">
+          <div class="fw-bold" style="font-size:0.9rem;">PUC Minas</div>
+          <div class="text-secondary" style="font-size:0.72rem;">Portal Docente</div>
+        </div>
+      </a>
+
+      <div class="d-flex align-items-center gap-2">
+        <button id="btnThemeToggle" type="button" class="btn btn-sm btn-outline-editorial">
+          <span id="themeToggleLabel">Escuro</span>
+        </button>
+        <button id="btnLogout" type="button" class="btn btn-sm btn-outline-editorial">Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="puc-hero-band no-print">
+    <div class="container-xl">
+      <div class="portal-open-hero">
+        <div>
+          <h1 class="portal-open-title">Olá, <span id="userNameDisplay">Professor</span></h1>
+          <p class="portal-open-sub">Portal Docente · Registro <span id="userRegDisplay" class="font-mono-tabular"></span></p>
+        </div>
+        <div class="portal-open-media">
+          <figure>
+            <img src="https://lazuliarquitetura.com.br/2020/wp-content/uploads/brizy/imgs/Auditorio-Puc-Sao-Gabriel-Lazuli-Arquitetura-1-scaled-582x436x3x0x576x436x1587693222.jpg" onerror="this.onerror=null;this.src='assets/img/campus-sao-gabriel.jpg';" alt="PUC Minas São Gabriel" / referrerpolicy="no-referrer" decoding="async">
+            <figcaption>PUC Minas · IPUC · Belo Horizonte</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="kpi-strip" aria-label="Resumo docente">
+        <div class="kpi-strip-row">
+          <span class="kpi-strip-item font-mono-tabular" id="metricSemestreProf">—</span>
+          <span class="kpi-strip-sep">|</span>
+          <span class="kpi-strip-item"><span id="metricQtdTurmas">00</span> disciplinas</span>
+          <span class="kpi-strip-sep">|</span>
+          <span class="kpi-strip-item"><span id="metricTotalAlunosProf">00</span> alunos</span>
+          <span class="kpi-strip-sep">|</span>
+          <span class="kpi-strip-item"><span id="metricQuorumProf">0 / 0</span> com quórum</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container-xl pb-5 pt-2">
+    <!-- Seletor horizontal de disciplinas -->
+    <section id="turmaSelector" class="turma-selector mb-3 no-print" aria-label="Selecionar disciplina"></section>
+
+    <!-- Painel da turma selecionada -->
+    <section id="turmaAtivaPanel" class="surface-panel"></section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/vendor/bootstrap.bundle.min.js"></script>
+  <script type="module" src="src/ui/professor-page.js"></script>
+</body>
+</html>
