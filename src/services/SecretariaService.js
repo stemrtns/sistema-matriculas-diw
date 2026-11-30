@@ -219,11 +219,17 @@ export const SecretariaService = {
     const emailNorm = email.trim().toLowerCase();
 
     if (DataStore.isRemote()) {
-      const { data, error } = await DataStore.client().functions.invoke('gestao-usuarios', {
-        body: { acao: 'salvar', id, nome: nome.trim(), email: emailNorm, senha, registroAcademico, perfil },
+      const { data, error } = await DataStore.client().rpc('secretaria_salvar_usuario', {
+        p_id: id || null,
+        p_nome: nome.trim(),
+        p_email: emailNorm,
+        p_senha: senha?.trim() || null,
+        p_registro_academico: registroAcademico?.trim() || null,
+        p_perfil: perfil,
+        p_curso_id: perfil === 'aluno' ? (cursoId || null) : null,
       });
-      if (error || data?.erro) throw new Error(data?.erro || 'Serviço de gestão de contas indisponível.');
-      return instanciarUsuario(data.usuario);
+      if (error) throw new Error(error.message);
+      return instanciarUsuario(data);
     }
 
     const state = DataStore.getDemoState();
@@ -271,10 +277,10 @@ export const SecretariaService = {
     }
 
     if (DataStore.isRemote()) {
-      const { data, error } = await DataStore.client().functions.invoke('gestao-usuarios', {
-        body: { acao: 'remover', id: usuarioId },
+      const { error } = await DataStore.client().rpc('secretaria_remover_usuario', {
+        p_id: usuarioId,
       });
-      if (error || data?.erro) throw new Error(data?.erro || 'Serviço de gestão de contas indisponível.');
+      if (error) throw new Error(error.message);
       return;
     }
 
